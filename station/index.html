@@ -1714,11 +1714,18 @@ async function rafraichir() {
   fabriquer();
   majDonnees([]);
   premier = true;
-  let avant = performance.now();
+  // Cadence : 30 images/s quand la fenêtre a le focus, 15 sinon (la fenêtre flottante n'a presque jamais le focus).
+  // Pour du pixel art, l'œil ne voit guère la différence ; le processeur et la carte graphique, si.
+  // ?ips=60 (ou autre) impose une cadence.
+  const IPS = Number(new URLSearchParams(location.search).get("ips")) || 0;
+  let avant = performance.now(), derniere = avant;
   function image(t) {
-    const dt = Math.min(.1, (t - avant) / 1000); avant = t;
-    avancer(dt); dessiner(t);
     requestAnimationFrame(image);
+    const pas = 1000 / (IPS || (document.hasFocus() ? 30 : 15));
+    if (t - avant < pas - 2) return; // 2 ms de marge : sinon le moindre décalage de l'écran ferait sauter une image
+    avant = t - avant > 2 * pas ? t : avant + pas; // tient la cadence moyenne, même quand l'écran n'en est pas un multiple
+    const dt = Math.min(.1, (t - derniere) / 1000); derniere = t;
+    avancer(dt); dessiner(t);
   }
   requestAnimationFrame(image);
   rafraichir();
