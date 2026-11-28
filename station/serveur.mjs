@@ -112,6 +112,11 @@ function traiterLigne(e, ligne) {
   if (ligne.length < 2) return;
   const tete = ligne.slice(0, 48);
   if (tete.includes('"type":"api-request') || tete.includes('"type":"data-flow')) return; // gros blocs sans intérêt
+  // Seules les lignes « assistant » et « user » servent : les autres ne sont pas décodées.
+  const user = ligne.includes('"type":"user"');
+  if (!user && !ligne.includes('"type":"assistant"')) return;
+  // Un gros résultat d'outil ne sert qu'à savoir si la question posée a eu sa réponse : sans question, on le saute.
+  if (user && !e.questionId && ligne.length > 4096 && ligne.includes('"toolUseResult"')) return;
   let o; try { o = JSON.parse(ligne); } catch { return; }
   if (!o || o.isSidechain) return;
   const ts = o.timestamp ? Date.parse(o.timestamp) : 0;
