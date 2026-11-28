@@ -25,7 +25,9 @@ if (-not $Depot -and (Get-Command git -ErrorAction SilentlyContinue)) {
 if ($Depot -notmatch '^[\w.-]+/[\w.-]+$') { $Depot = '{{DEPOT}}' } # pas de depot connu : la competence le signalera
 function Remplir([string]$t) { $t.Replace('{{DOSSIER}}', $DossierFwd).Replace('{{STATION}}', $StationFwd).Replace('{{DATE}}', $Date).Replace('{{DEPOT}}', $Depot) }
 function Sauver([string]$fichier, [string]$quoi) {
-    $d = Join-Path $Dossier ("sauvegardes\claude\" + (Get-Date -Format 'yyyy-MM-dd_HHmmss') + "_$quoi") # jamais ecrasee par un 2e passage
+    $base = Join-Path $Dossier ("sauvegardes\claude\" + (Get-Date -Format 'yyyy-MM-dd_HHmmss') + "_$quoi")
+    $d = $base; $n = 2
+    while (Test-Path $d) { $d = "$base-$n"; $n++ } # jamais ecrasee par un 2e passage, meme dans la meme seconde
     New-Item -ItemType Directory -Force $d | Out-Null
     Copy-Item $fichier $d -Force
     Ecrire (Join-Path $d 'note.txt') "Quoi : $fichier avant l'installation d'Orbit Apsis.`r`nRemettre : recopier ce fichier a son emplacement d'origine.`r`n"
