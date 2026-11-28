@@ -1,9 +1,11 @@
 # Orbit Apsis pour Claude Code - installateur Windows
 # Usage :  powershell -ExecutionPolicy Bypass -File installer.ps1 [-Dossier "C:\chemin\du\kit"]
 # Ce que ca fait (rien n'est supprime, tout ce qui est remplace est sauvegarde avant) :
-#   1. cree le dossier du kit (carte des projets, fiches, sauvegardes, Station)
+#   1. cree le dossier du kit (carte des projets, fiches, sauvegardes, controle verifier.mjs, Station)
 #   2. ajoute (ou met a jour) le bloc "orbit-apsis" dans ~/.claude/CLAUDE.md
 #   3. installe la competence station-univers dans ~/.claude/skills
+#   4. installe l'agent lecteur (Haiku, lecture seule) dans ~/.claude/agents
+#   5. lance un premier controle (tailles, cout fixe de chaque session)
 #   -Depot proprietaire/nom : depot GitHub du registre des pseudos (par defaut : celui d'ou vient ce clone)
 param([string]$Dossier = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Claude'), [string]$Depot = '')
 
@@ -44,6 +46,8 @@ $modele = Join-Path $Dossier 'fiches\_modele.md'
 if (-not (Test-Path $modele)) { Copy-Item "$Ici\methode\fiches\_modele.md" $modele }
 Copy-Item "$Ici\methode\competences\_modele\SKILL.md" (Join-Path $Dossier 'modeles\competence-SKILL.md') -Force
 Write-Host "[ok] modeles de fiche et de competence"
+Copy-Item "$Ici\methode\verifier.mjs" (Join-Path $Dossier 'verifier.mjs') -Force
+Write-Host "[ok] controle verifier.mjs"
 
 # 2. Bloc de regles dans ~/.claude/CLAUDE.md
 $cm = Join-Path $Claude 'CLAUDE.md'
@@ -71,12 +75,26 @@ $sk = Join-Path $Claude 'skills\station-univers\SKILL.md'
 Ecrire $sk (Remplir (Lire "$Ici\station\competence\station-univers\SKILL.md"))
 Write-Host "[ok] competence station-univers installee"
 
-# 5. Node.js
-if (Get-Command node -ErrorAction SilentlyContinue) { Write-Host "[ok] Node.js $(node --version)" }
-else { Write-Host "[!] Node.js introuvable : installe-le (https://nodejs.org) pour lancer la Station." }
+# 5. Agent lecteur (Haiku, lecture seule) : un ancien fichier different est sauvegarde avant
+$ag = Join-Path $Claude 'agents\lecteur.md'
+$texteAg = Remplir (Lire "$Ici\methode\agents\lecteur.md")
+if ((Test-Path $ag) -and ((Lire $ag) -ne $texteAg)) { Sauver $ag 'agent-lecteur' }
+Ecrire $ag $texteAg
+Write-Host "[ok] agent lecteur (Haiku) installe"
+
+# 6. Node.js et premier controle
+$node = [bool](Get-Command node -ErrorAction SilentlyContinue)
+if ($node) { Write-Host "[ok] Node.js $(node --version)" }
+else { Write-Host "[!] Node.js introuvable : installe-le (https://nodejs.org) pour la Station et le controle." }
+if ($node) {
+    Write-Host ""
+    Write-Host "Premier controle :"
+    & node (Join-Path $Dossier 'verifier.mjs')
+}
 
 Write-Host ""
 Write-Host "Termine."
+Write-Host "  - Controler la methode : node $Dossier\verifier.mjs"
 Write-Host "  - Lancer la Station : $Station\lancer.bat  (page : http://127.0.0.1:8777)"
 Write-Host "  - Creer ton univers : ouvre Claude Code et dis 'cree mon univers de station'"
 Write-Host "  - Remplir ta carte  : dis a Claude 'remplis ma carte des projets'"

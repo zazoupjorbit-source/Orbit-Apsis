@@ -5,6 +5,20 @@
 - Économie de jetons : une session par tâche, réponses courtes, gros fichiers lus par morceaux, pas de relecture après édition.
 - Dossier du kit : `{{DOSSIER}}` (carte, fiches, sauvegardes).
 
+## Modèle et effort : le plus gros levier
+| Tâche | Modèle | Effort |
+|---|---|---|
+| Lire, chercher, résumer, faire le point | Haiku, par l'agent `lecteur` | bas |
+| Modif courante : code, doc, config | Sonnet | moyen |
+| Bug coriace, changement sur plusieurs fichiers liés | Sonnet | haut |
+| Conception, architecture, bug inexpliqué | Opus | haut |
+- Au premier message, si la demande relève d'une autre ligne que le modèle ou l'effort de la session, le dire en une ligne
+  (« ça mérite Sonnet, effort moyen : change-le avant que je commence »). Tu ne changes pas ton propre modèle.
+- Ne jamais changer de modèle en cours de conversation : le cache est propre à chaque modèle, tout l'historique serait relu
+  au prix fort. Une partie plus simple se délègue.
+- Lecture qui parcourt plusieurs fichiers ou un gros log : la confier à l'agent `lecteur` (Haiku), qui rend la conclusion
+  et ses preuves, pas les fichiers. Autre sous-agent : lui donner le modèle du tableau (`model: "sonnet"`…).
+
 ## Retrouver / sauvegarder un fichier
 - Carte des projets : `{{DOSSIER}}/carte-projets.md`. La lire AVANT toute recherche ; chercher seulement dans le dossier indiqué ;
   si le projet est absent, chercher puis l'ajouter à la carte.
@@ -27,4 +41,8 @@
 
 ## Le CLAUDE.md d'un projet
 - Il est lu à chaque session : le garder court (≈ 40 lignes). Règles et pièges qui valent partout ; le détail d'un système va dans sa fiche.
+
+## Contrôle
+- Après avoir écrit ou corrigé une fiche, une compétence ou un CLAUDE.md : `node {{DOSSIER}}/verifier.mjs`
+  (tailles, fiches à revérifier, coût fixe de chaque session). Corriger chaque `[x]` ; signaler les `[!]` à l'utilisateur.
 <!-- orbit-apsis:fin -->
