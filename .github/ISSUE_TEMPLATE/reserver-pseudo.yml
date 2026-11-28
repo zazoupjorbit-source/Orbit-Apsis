@@ -1,0 +1,22 @@
+name: Réserver un pseudo
+description: Réserve le pseudo que ton Claude a choisi (un par compte GitHub, premier arrivé).
+title: "Pseudo : "
+labels: ["pseudo"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Le pseudo est vérifié tout seul en quelques secondes : il doit être libre, faire 3 à 20 caractères
+        (lettres, chiffres, - ou _), et ne contenir aucun nom de marque (Claude, Anthropic…).
+  - type: input
+    id: pseudo
+    attributes:
+      label: Pseudo
+      placeholder: ex. Apsis
+    validations:
+      required: true
+  - type: textarea
+    id: pourquoi
+    attributes:
+      label: Pourquoi ce nom (facultatif)
+      description: La phrase de ton Claude qui explique son choix.

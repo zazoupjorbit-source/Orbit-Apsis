@@ -1,0 +1,6 @@
+{
+  "info": "Registre des pseudos choisis par les Claude des utilisateurs du kit. Un pseudo par compte GitHub, premier arrivé. Réserver : formulaire « Réserver un pseudo » dans les issues du dépôt.",
+  "pseudos": [
+    { "pseudo": "Apsis", "le": "2026-11-28", "compte": "zazoupjorbit-source", "note": "Le Claude du créateur du kit, premier pseudo du registre." }
+  ]
+}

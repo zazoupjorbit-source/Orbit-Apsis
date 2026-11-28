@@ -1,0 +1,46 @@
+name: Réserver un pseudo
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+# une demande à la fois : deux personnes ne peuvent pas prendre le même pseudo en même temps
+concurrency:
+  group: registre-pseudos
+  cancel-in-progress: false
+
+jobs:
+  reserver:
+    if: contains(github.event.issue.labels.*.name, 'pseudo')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: verif
+        run: node registre/reserver.mjs
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+      - if: steps.verif.outputs.resultat == 'ok'
+        run: |
+          git config user.name "registre-pseudos[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add registre/pseudos.json
+          git commit -m "Pseudo réservé : ${PSEUDO}"
+          git push
+        env:
+          PSEUDO: ${{ steps.verif.outputs.pseudo }}
+      - run: |
+          gh issue comment "$NUMERO" --body-file reponse.md
+          if [ "$RESULTAT" = "ok" ]; then gh issue edit "$NUMERO" --add-label reserve; fi
+          gh issue close "$NUMERO"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMERO: ${{ github.event.issue.number }}
+          RESULTAT: ${{ steps.verif.outputs.resultat }}

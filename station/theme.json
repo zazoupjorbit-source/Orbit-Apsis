@@ -1,0 +1,14 @@
+{
+  "titre": "MA STATION",
+  "atrium": "PASSERELLE",
+  "couleurs": { "principale": "#f2b83a", "accent": "#5fe0e6", "secondaire": "#6fb1ff" },
+  "univers": [
+    { "cle": "web", "nom": "PROJETS WEB", "court": "WEB", "couleur": "#b79cff", "salle": true, "dossiers": ["site", "web", "app"], "objets": ["cube", "reacteur", "eprouvettes"] },
+    { "cle": "jeux", "nom": "JEUX", "court": "JEUX", "couleur": "#7fe08a", "salle": true, "dossiers": ["jeux", "games"], "objets": ["etabli", "four", "herbe"] },
+    { "cle": "perso", "nom": "PERSO", "court": "PERSO", "couleur": "#ff9f43", "salle": true, "dossiers": ["Documents", "perso"], "objets": ["radio", "caisse", "plante"] }
+  ],
+  "roles": {
+    "deploiement": { "nom": "Mise en prod", "couleur": "#ff5a6e", "accessoire": "prod", "competences": ["deploy"] }
+  },
+  "drones": {}
+}
