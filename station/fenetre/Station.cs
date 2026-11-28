@@ -115,13 +115,16 @@ class Station : ApplicationContext
         if (!W.RegisterHotKey(messager.Handle, 1, W.MOD_CONTROL | W.MOD_ALT | W.MOD_NOREPEAT, (uint)Keys.S))
             icone.ShowBalloonTip(4000, TITRE, "Le raccourci Ctrl+Alt+S est déjà pris par un autre programme : utilise l'icône près de l'horloge.", ToolTipIcon.Info);
 
+        // Le serveur d'abord : sa vérification peut bloquer 1,5 s. Avec le crochet souris global déjà posé,
+        // la souris de tout Windows figerait pendant ce temps, et Windows peut alors retirer le crochet sans prévenir.
+        DemarrerServeur();
+
         crochet = Souris;
         hCrochet = W.SetWindowsHookEx(W.WH_MOUSE_LL, crochet, W.GetModuleHandle(null), 0);
 
         veille.Interval = 200; veille.Tick += delegate { Surveiller(); }; veille.Start();
         sondage.Interval = 3000; sondage.Tick += delegate { Sonder(); }; sondage.Start();
 
-        DemarrerServeur();
         Afficher();
     }
 
@@ -294,10 +297,12 @@ class Station : ApplicationContext
 
     IntPtr Souris(int code, IntPtr wParam, IntPtr lParam)
     {
-        if (code >= 0 && fenetre != IntPtr.Zero)
+        int m = wParam.ToInt32();
+        // Ce crochet voit chaque mouvement de souris de tout Windows : on sort tout de suite de ce qui ne nous concerne pas.
+        bool utile = m == W.WM_LBUTTONDOWN ? mode == 0 : m == W.WM_MOUSEMOVE ? (mode == 1 || mode == 2) : m == W.WM_LBUTTONUP && mode != 0;
+        if (code >= 0 && utile && fenetre != IntPtr.Zero)
         {
             var s = (W.MSLLHOOKSTRUCT)Marshal.PtrToStructure(lParam, typeof(W.MSLLHOOKSTRUCT));
-            int m = wParam.ToInt32();
             if (m == W.WM_LBUTTONDOWN && mode == 0 && W.IsWindowVisible(fenetre)
                 && W.GetAncestor(W.WindowFromPoint(s.pt), 2) == fenetre)
             {
